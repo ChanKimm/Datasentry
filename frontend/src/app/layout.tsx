@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DataSentry | Dataset Quality Workspace",
-  description: "Inspect CSV quality, detect risks, and export an actionable data-quality report.",
+  title: "DataSentry | 데이터 품질 분석 워크스페이스",
+  description: "CSV와 XLSX 데이터의 품질 위험을 점검하고 실행 가능한 분석 보고서를 만듭니다.",
 };
 
 export default function RootLayout({

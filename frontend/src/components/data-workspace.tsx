@@ -7,12 +7,15 @@ import {
   Check,
   ChevronRight,
   CircleAlert,
+  Code2,
   Columns3,
   Database,
   Download,
+  ExternalLink,
   FileSearch,
   FileSpreadsheet,
   FileText,
+  GraduationCap,
   HardDrive,
   Info,
   LayoutDashboard,
@@ -23,6 +26,7 @@ import {
   RefreshCw,
   ScanSearch,
   ShieldCheck,
+  Sparkles,
   Table2,
   Trash2,
   Upload,
@@ -32,7 +36,7 @@ import { ChangeEvent, createContext, DragEvent, useContext, useEffect, useRef, u
 
 type Severity = "high" | "medium" | "low";
 type Tab = "overview" | "issues" | "columns" | "preview";
-type WorkspaceMode = "scan" | "reports" | "sources";
+type WorkspaceMode = "scan" | "reports" | "sources" | "about";
 type Language = "en" | "ko";
 
 type Issue = {
@@ -97,10 +101,10 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 const translations: Record<Language, Record<string, string>> = {
   en: {
     workspace: "Workspace", newScan: "New scan", reports: "Reports", dataSources: "Data sources",
-    localProcessing: "Local processing", noFileStorage: "No file storage", portfolioMvp: "Portfolio MVP · v0.2",
+    localProcessing: "Secure processing", noFileStorage: "Source files are never stored", portfolioMvp: "Designed & built by Chanhyung Kim",
     qualityReport: "Quality report", status: "DataSentry status", export: "Export", openNavigation: "Open navigation", closeNavigation: "Close navigation", rows: "rows",
-    uploadKicker: "DATA QUALITY WORKSPACE", uploadTitle: "Inspect a dataset before it becomes a problem.",
-    uploadSubtitle: "Profile structure, surface quality risks, and leave with an actionable report.",
+    uploadKicker: "AUTOMATED DATA QUALITY CONTROL", uploadTitle: "Start every analysis with data you can trust.",
+    uploadSubtitle: "Inspect missing values, duplicates, format inconsistencies, outliers, and privacy risks across CSV and Excel files, then turn the findings into a prioritized quality report.",
     analyzing: "Analyzing your dataset", analyzingDetail: "Running schema and quality checks...",
     dropFile: "Drop a CSV or XLSX file here", limits: "Up to 10 MB and 100,000 rows", chooseFile: "Choose file",
     fileTypeError: "Choose a CSV or XLSX file to continue.", fileSizeError: "This file is larger than the 10 MB limit.",
@@ -136,19 +140,30 @@ const translations: Record<Language, Record<string, string>> = {
     sourceListDesc: "One entry per filename, showing its most recent scan.", sources: "sources", localUpload: "Local upload",
     format: "Format", lastScanned: "Last scanned", analyzedState: "Analyzed", noSources: "No data sources yet",
     noSourcesDesc: "Upload a CSV or XLSX file to add its metadata here.", language: "Language",
+    developer: "Developer", developerKicker: "MEET THE BUILDER", developerTitle: "Data thinking, built into a working product.",
+    developerSubtitle: "DataSentry was designed and developed as an end-to-end data product, from profiling logic to the bilingual interface and cloud deployment.",
+    developerName: "Chanhyung Kim", developerRole: "Data & Software Developer", education: "Education",
+    educationValue: "Pennsylvania State University", disciplineValue: "Computational Data Science",
+    contribution: "Project ownership", contributionValue: "Product design · Data analysis · Full-stack development · Deployment",
+    projectStory: "Why I built it", projectStoryValue: "I wanted to turn data-quality checks that often remain in notebooks into a clear workflow that anyone can use before analysis.",
+    stack: "Technology", githubProfile: "View GitHub profile", principles: "PRODUCT PRINCIPLES",
+    privacyFirst: "Privacy first", privacyFirstDesc: "Analyze uploads in memory without retaining source files.",
+    usefulResults: "Actionable results", usefulResultsDesc: "Prioritize issues and suggest a concrete next step.",
+    bilingualProduct: "Bilingual experience", bilingualProductDesc: "Deliver the complete workflow naturally in English and Korean.",
+    signalChecks: "5 quality checks", signalPrivacy: "No source-file storage", signalReport: "Instant quality report",
   },
   ko: {
     workspace: "작업공간", newScan: "새 검사", reports: "보고서", dataSources: "데이터 소스",
-    localProcessing: "로컬 처리", noFileStorage: "원본 파일 미저장", portfolioMvp: "포트폴리오 MVP · v0.2",
+    localProcessing: "안전한 데이터 처리", noFileStorage: "원본 파일은 저장하지 않습니다", portfolioMvp: "기획·개발 김찬형",
     qualityReport: "품질 보고서", status: "DataSentry 상태", export: "내보내기", openNavigation: "메뉴 열기", closeNavigation: "메뉴 닫기", rows: "행",
-    uploadKicker: "데이터 품질 작업공간", uploadTitle: "문제가 되기 전에 데이터셋을 점검하세요.",
-    uploadSubtitle: "구조와 품질 위험을 분석하고 실행 가능한 보고서를 받아보세요.",
-    analyzing: "데이터셋 분석 중", analyzingDetail: "스키마와 품질 항목을 검사하고 있습니다...",
-    dropFile: "CSV 또는 XLSX 파일을 놓으세요", limits: "최대 10MB, 100,000행", chooseFile: "파일 선택",
+    uploadKicker: "자동화 데이터 품질 관리", uploadTitle: "데이터 품질을 진단하고, 신뢰할 수 있는 분석을 시작하세요.",
+    uploadSubtitle: "CSV와 Excel 파일의 결측값, 중복, 형식 오류, 이상치와 개인정보 위험을 한 번에 점검하고, 우선순위가 정리된 품질 보고서로 전환합니다.",
+    analyzing: "데이터를 분석하고 있습니다", analyzingDetail: "구조와 품질 항목을 차례로 확인하는 중입니다...",
+    dropFile: "CSV 또는 XLSX 파일을 여기에 놓아주세요", limits: "최대 10MB · 100,000행", chooseFile: "파일 불러오기",
     fileTypeError: "CSV 또는 XLSX 파일을 선택해 주세요.", fileSizeError: "파일 크기가 10MB 제한을 초과했습니다.",
     serviceError: "분석 서비스에 연결할 수 없습니다.", sampleError: "샘플 데이터셋을 불러올 수 없습니다.",
-    responseError: "데이터셋을 분석할 수 없습니다.", privateTitle: "개인정보 보호 설계.",
-    privateText: "파일은 메모리에서만 처리되며 저장되지 않습니다.", trySample: "샘플 데이터로 체험",
+    responseError: "데이터셋을 분석할 수 없습니다.", privateTitle: "원본 파일은 저장하지 않습니다.",
+    privateText: "업로드한 데이터는 메모리에서만 분석됩니다.", trySample: "샘플 데이터로 먼저 보기",
     checkMissing: "결측값", checkDuplicates: "중복 행", checkFormats: "혼합 형식",
     checkOutliers: "이상치", checkPrivacy: "개인정보", includedChecks: "포함된 검사 항목",
     qualityScore: "품질 점수", totalIssues: "전체 이슈", highPriority: "개 높은 우선순위",
@@ -173,11 +188,22 @@ const translations: Record<Language, Record<string, string>> = {
     dataset: "데이터셋", analyzed: "분석 일시", quality: "품질", schema: "스키마", actions: "작업", open: "열기",
     deleteReport: "{name} 보고서 삭제", noSavedReports: "저장된 보고서가 없습니다",
     noSavedReportsDesc: "CSV 또는 XLSX 검사를 실행해 첫 보고서를 만드세요.", startScan: "검사 시작",
-    sourceInventory: "소스 목록", sourcesSubtitle: "로컬 업로드의 파일 정보이며 원본 파일은 보관하지 않습니다.",
+    sourceInventory: "데이터 소스", sourcesSubtitle: "분석한 파일의 기본 정보만 표시하며 원본 데이터는 보관하지 않습니다.",
     uploadFile: "파일 업로드", firstWorksheet: "첫 번째 워크시트", localFileSources: "로컬 파일 소스",
     sourceListDesc: "파일명별 가장 최근 검사 정보를 표시합니다.", sources: "개 소스", localUpload: "로컬 업로드",
     format: "형식", lastScanned: "최근 검사", analyzedState: "분석 완료", noSources: "데이터 소스가 없습니다",
-    noSourcesDesc: "CSV 또는 XLSX 파일을 업로드하면 정보가 여기에 표시됩니다.", language: "언어",
+    noSourcesDesc: "CSV 또는 XLSX 파일을 분석하면 파일 정보가 여기에 표시됩니다.", language: "언어",
+    developer: "개발자 소개", developerKicker: "만든 사람", developerTitle: "데이터를 읽고, 실제로 작동하는 제품까지 만듭니다.",
+    developerSubtitle: "DataSentry의 분석 로직부터 한·영 인터페이스와 클라우드 배포까지 전 과정을 직접 설계하고 개발했습니다.",
+    developerName: "김찬형", developerRole: "데이터·소프트웨어 개발자", education: "학력",
+    educationValue: "Pennsylvania State University", disciplineValue: "Computational Data Science",
+    contribution: "프로젝트 담당", contributionValue: "제품 기획 · 데이터 분석 · 풀스택 개발 · 배포",
+    projectStory: "개발 배경", projectStoryValue: "노트북 안에 머물기 쉬운 데이터 품질 검사를 누구나 분석 전에 활용할 수 있는 명확한 업무 흐름으로 만들고 싶었습니다.",
+    stack: "기술 스택", githubProfile: "GitHub 프로필 보기", principles: "제품 설계 원칙",
+    privacyFirst: "개인정보 우선", privacyFirstDesc: "원본 파일을 보관하지 않고 메모리에서 분석합니다.",
+    usefulResults: "실행 가능한 결과", usefulResultsDesc: "문제의 우선순위를 정하고 구체적인 다음 조치를 제안합니다.",
+    bilingualProduct: "한·영 완전 지원", bilingualProductDesc: "분석의 전 과정을 한국어와 영어로 자연스럽게 제공합니다.",
+    signalChecks: "5가지 품질 검사", signalPrivacy: "원본 파일 미저장", signalReport: "즉시 생성되는 품질 보고서",
   },
 };
 
@@ -191,6 +217,7 @@ const navItems = [
   { id: "scan" as const, label: "New scan", icon: ScanSearch },
   { id: "reports" as const, label: "Reports", icon: FileSearch },
   { id: "sources" as const, label: "Data sources", icon: Database },
+  { id: "about" as const, label: "Developer", icon: GraduationCap },
 ];
 
 const tabItems: Array<{ id: Tab; label: string; icon: typeof LayoutDashboard }> = [
@@ -355,6 +382,11 @@ function UploadView({
         <p className="eyebrow">{text.uploadKicker}</p>
         <h1>{text.uploadTitle}</h1>
         <p>{text.uploadSubtitle}</p>
+        <div className="workspace-signals" aria-label={text.includedChecks}>
+          <span><BarChart3 size={17} /><strong>{text.signalChecks}</strong></span>
+          <span><ShieldCheck size={17} /><strong>{text.signalPrivacy}</strong></span>
+          <span><FileText size={17} /><strong>{text.signalReport}</strong></span>
+        </div>
       </div>
 
       <div
@@ -369,6 +401,7 @@ function UploadView({
         }}
         onDrop={handleDrop}
       >
+        <div className="upload-accent" aria-hidden="true"><span /><span /><span /></div>
         <input
           ref={inputRef}
           type="file"
@@ -698,6 +731,65 @@ function SourcesView({ reports, onNew }: { reports: Report[]; onNew: () => void 
   );
 }
 
+function AboutView() {
+  const { text } = useLanguage();
+  const principles = [
+    { icon: ShieldCheck, title: text.privacyFirst, description: text.privacyFirstDesc },
+    { icon: Sparkles, title: text.usefulResults, description: text.usefulResultsDesc },
+    { icon: Languages, title: text.bilingualProduct, description: text.bilingualProductDesc },
+  ];
+
+  return (
+    <div className="about-workspace">
+      <div className="about-hero">
+        <div className="about-heading">
+          <p className="eyebrow">{text.developerKicker}</p>
+          <h1>{text.developerTitle}</h1>
+          <p>{text.developerSubtitle}</p>
+        </div>
+        <a className="button button-dark" href="https://github.com/ChanKimm" target="_blank" rel="noreferrer">
+          <Code2 size={17} /> {text.githubProfile} <ExternalLink size={14} />
+        </a>
+      </div>
+
+      <div className="developer-grid">
+        <section className="developer-profile">
+          <div className="developer-identity">
+            <span className="developer-avatar" aria-hidden="true">CK</span>
+            <div><h2>{text.developerName}</h2><p>{text.developerRole}</p></div>
+          </div>
+          <dl className="developer-facts">
+            <div><dt>{text.education}</dt><dd><strong>{text.educationValue}</strong><span>{text.disciplineValue}</span></dd></div>
+            <div><dt>{text.contribution}</dt><dd><strong>{text.contributionValue}</strong></dd></div>
+            <div><dt>{text.projectStory}</dt><dd><span>{text.projectStoryValue}</span></dd></div>
+          </dl>
+        </section>
+
+        <section className="technology-panel">
+          <p className="section-kicker">{text.stack}</p>
+          <div className="technology-list">
+            {["Next.js", "TypeScript", "FastAPI", "Python", "Pandas", "DuckDB", "Render", "Vercel"].map((item) => <span key={item}>{item}</span>)}
+          </div>
+          <div className="project-signature">
+            <span><Code2 size={18} /></span>
+            <div><strong>ChanKimm / Datasentry</strong><small>Open-source portfolio project</small></div>
+            <a href="https://github.com/ChanKimm/Datasentry" target="_blank" rel="noreferrer" aria-label="DataSentry GitHub repository"><ExternalLink size={17} /></a>
+          </div>
+        </section>
+      </div>
+
+      <section className="principles-section">
+        <p className="section-kicker">{text.principles}</p>
+        <div className="principle-grid">
+          {principles.map(({ icon: Icon, title, description }) => (
+            <article key={title}><span><Icon size={20} /></span><div><h3>{title}</h3><p>{description}</p></div></article>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
 export function DataWorkspace() {
   const languageReady = useRef(false);
   const [language, setLanguage] = useState<Language>("en");
@@ -717,6 +809,7 @@ export function DataWorkspace() {
         if (saved) setHistory(JSON.parse(saved) as Report[]);
         const savedLanguage = window.localStorage.getItem("datasentry:language");
         if (savedLanguage === "en" || savedLanguage === "ko") setLanguage(savedLanguage);
+        else if (window.navigator.language.toLowerCase().startsWith("ko")) setLanguage("ko");
       } catch {
         window.localStorage.removeItem("datasentry:reports");
       } finally {
@@ -822,8 +915,8 @@ export function DataWorkspace() {
     persistHistory(history.filter((item) => item.file.analyzed_at !== analyzedAt));
   }
 
-  const breadcrumbLabel = mode === "reports" ? text.reports : mode === "sources" ? text.dataSources : report ? text.qualityReport : text.newScan;
-  const navLabel = (id: WorkspaceMode) => id === "scan" ? text.newScan : id === "reports" ? text.reports : text.dataSources;
+  const breadcrumbLabel = mode === "reports" ? text.reports : mode === "sources" ? text.dataSources : mode === "about" ? text.developer : report ? text.qualityReport : text.newScan;
+  const navLabel = (id: WorkspaceMode) => id === "scan" ? text.newScan : id === "reports" ? text.reports : id === "sources" ? text.dataSources : text.developer;
   const tabLabel = (id: Tab) => id === "overview" ? text.overview : id === "issues" ? text.issues : id === "columns" ? text.columns : text.preview;
 
   return (
@@ -847,7 +940,9 @@ export function DataWorkspace() {
         </nav>
         <div className="sidebar-bottom">
           <div className="local-mode"><span /><div><strong>{text.localProcessing}</strong><small>{text.noFileStorage}</small></div></div>
-          <p>{text.portfolioMvp}</p>
+          <button className="maker-link" onClick={() => { setMode("about"); setMobileMenu(false); }}>
+            <span>CK</span><div><strong>{text.developerName}</strong><small>{text.portfolioMvp}</small></div><ChevronRight size={15} />
+          </button>
         </div>
       </aside>
 
@@ -872,6 +967,8 @@ export function DataWorkspace() {
           <ReportsView reports={history} onOpen={openSavedReport} onDelete={deleteReport} onNew={reset} />
         ) : mode === "sources" ? (
           <SourcesView reports={history} onNew={reset} />
+        ) : mode === "about" ? (
+          <AboutView />
         ) : !report ? (
           <UploadView loading={loading} error={error} dragging={dragging} setDragging={setDragging} onFile={analyzeFile} onDemo={loadDemo} />
         ) : (
